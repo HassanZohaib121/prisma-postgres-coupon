@@ -1,0 +1,334 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+
+model User {
+  id                        String    @id @default(uuid())
+  name                      String
+  username                  String    @unique
+  email                     String    @unique
+  password                  String
+  role                      Role      @default(basic)
+  image                     String?   @default("/avatar.png")
+  bio                       String?   @default("")
+  site                      String    @default("")
+  access                    String    @default("")
+  forgotPasswordToken       String?
+  forgotPasswordTokenExpiry DateTime?
+  verifyToken               String?
+  verifyTokenExpiry         DateTime?
+  emailVerified             DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @default(now()) @updatedAt
+  blogs                     Blog[]
+  reviews                   Review[]
+  sessions                  session[]
+}
+
+enum Role {
+  admin
+  manager
+  editor
+  basic
+}
+
+model session {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model Blog {
+  id          String    @id @default(uuid())
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  categoryId  String
+  slug        String    @unique
+  holidays    Holiday[] @relation("BlogToHoliday")
+  title       String
+  imageUrl    String?
+  shortDetail String    @db.Text
+  description String    @db.Text
+  tags        String
+  brands      String
+  views       Int       @default(0)
+  isFeatured  String    @default("no")
+  status      String    @default("enable")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+  updatedBy   String?
+}
+
+model Coupon {
+  id          String    @id @default(uuid())
+  categoryId  String
+  storeId     String
+  title       String
+  description String    @db.Text
+  code        String    @unique
+  endDate     DateTime
+  sitewide    String    @default("no")
+  isFeatured  String    @default("no")
+  comment     String?
+  linkURL     String
+  source      String
+  isexcluded  String    @default("no")
+  saving      String
+  verified    String    @default("yes")
+  tags        String
+  brands      String
+  holidays    Holiday[] @relation("CouponToHoliday")
+  views       Int       @default(0)
+  voteYes     Int       @default(0)
+  voteNo      Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+  updatedBy   String?
+  category    Category  @relation(fields: [categoryId], references: [id])
+  store       Store     @relation(fields: [storeId], references: [id])
+}
+
+model ParentCategory {
+  id         String     @id @default(uuid())
+  name       String
+  slug       String     @unique
+  categories Category[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @default(now()) @updatedAt
+  updatedBy  String?
+}
+
+model Category {
+  id               String          @id @default(uuid())
+  parentCategory   ParentCategory? @relation(fields: [parentCategoryId], references: [id])
+  parentCategoryId String?
+  name             String
+  slug             String          @unique
+  imageUrl         String?
+  shortDescription String          @db.Text
+  description      String          @db.Text
+  tags             String
+  metaTitle        String
+  metaDescription  String
+  metaKeywords     String
+  isFeatured       String          @default("no")
+  status           String          @default("enable")
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @default(now()) @updatedAt
+  updatedBy        String?
+  products         Product[]
+  coupons          Coupon[]
+  Blog             Blog[]
+  Store            Store[]
+}
+
+model Faq {
+  id        String   @id @default(uuid())
+  question  String
+  answer    String   @db.Text
+  isEnabled String   @default("enable")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String?
+  Store     Store?   @relation(fields: [storeId], references: [id])
+  storeId   String?
+}
+
+model StoreInfo {
+  id        String   @id @default(uuid())
+  storeId   String?  @unique
+  store     Store?   @relation(fields: [storeId], references: [id])
+  tollFree  String?
+  facebook  String?
+  youtube   String?
+  address   String?
+  phone     String?
+  twitter   String?
+  linkedin  String?
+  fax       String?
+  instagram String?
+  reddit    String?
+  email     String?
+  pinterest String?
+  blog      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String?
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  Store     Store?   @relation(fields: [storeId], references: [id])
+  storeId   String?
+  rating    String
+  title     String
+  review    String   @db.Text
+  status    String   @default("enable")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String?
+}
+
+model Product {
+  id              String    @id @default(uuid())
+  storeId         String
+  store           Store     @relation(fields: [storeId], references: [id])
+  categoryId      String
+  category        Category  @relation(fields: [categoryId], references: [id])
+  holidays        Holiday[] @relation("ProductToHoliday")
+  currency        String
+  linkURL         String
+  price           String
+  description     String    @db.Text
+  imageUrl        String
+  title           String
+  sale            String
+  productDetail   String    @db.Text
+  slug            String    @unique
+  startDate       DateTime
+  endDate         DateTime
+  isFeatured      String    @default("no")
+  isEnabled       String    @default("disable")
+  isFreeship      String
+  metaTitle       String
+  metaDescription String
+  metaKeywords    String
+  tags            String
+  brands          String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
+  updatedBy       String?
+}
+
+model Country {
+  id          String   @id
+  name        String
+  shortName   String
+  currency    String
+  displayName String
+  status      String   @default("enable")
+  stores      Store[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  updatedBy   String?
+}
+
+model Store {
+  id              String     @id @default(uuid())
+  networkId       Int
+  network         Network    @relation(fields: [networkId], references: [id])
+  merchantId      String
+  categoryId      String
+  category        Category   @relation(fields: [categoryId], references: [id])
+  countryId       String
+  country         Country    @relation(fields: [countryId], references: [id])
+  UpVote          Int?
+  DownVote        Int?
+  storeName       String
+  storeTitle      String
+  websiteURL      String
+  trackingURL     String
+  storeSlug       String     @unique
+  isFeatured      String     @default("no")
+  comment         String?
+  status          String     @default("enable")
+  tags            String
+  brands          String
+  holidays        Holiday[]  @relation("StoreToHoliday")
+  description     String     @db.Text
+  shortDetail     String     @db.Text
+  metaTitle       String
+  metaDescription String
+  metaKeyword     String
+  saving          String
+  ppcPolicy       String?
+  ppcStatus       String?
+  Ppc             Ppc?       @relation(fields: [ppcId], references: [id])
+  ppcId           Int?
+  rating          Int
+  storeLogoLarge  String
+  storeLogoSmall  String
+  policyImage     String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @default(now()) @updatedAt
+  updatedBy       String?
+  storeInfo       StoreInfo?
+  products        Product[]
+  faq             Faq[]
+  Coupon          Coupon[]
+  review          Review[]
+}
+
+model Network {
+  id        Int      @id @default(autoincrement())
+  websiteId String
+  name      String
+  shortName String
+  website   String
+  status    String   @default("enable")
+  stores    Store[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String?
+}
+
+model Ppc {
+  id        Int      @id @default(autoincrement())
+  name      String
+  shortName String
+  status    String   @default("enable")
+  stores    Store[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String?
+}
+
+model Holiday {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  image     String
+  startDate DateTime
+  endDate   DateTime
+  stores    Store[]   @relation("StoreToHoliday")
+  coupons   Coupon[]  @relation("CouponToHoliday")
+  products  Product[] @relation("ProductToHoliday")
+  blogs     Blog[]    @relation("BlogToHoliday")
+}
+
+model SiteSettings {
+  id                     Int      @id @default(autoincrement())
+  siteName               String
+  siteDescription        String?
+  siteURL                String?
+  ogImage                String?
+  twitterImage           String?
+  logo                   String?
+  favicon                String?
+  googleAnalyticsId      String?
+  googleAdsenseId        String?
+  facebookPixelId        String?
+  googleVerificationCode String?
+  metaKeywords           String?
+  metaDescription        String?
+  footerText             String?
+  contactEmail           String?
+  facebook               String?
+  twitter                String?
+  instagram              String?
+  linkedin               String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
