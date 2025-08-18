@@ -81,7 +81,7 @@ export async function logout() {
   }
 
   await prisma.session.deleteMany({
-    where: { id: payload.user?.sessionId as string },
+    where: { userId: payload.user?.userId as string },
   });
 
   (await cookies()).delete("session");

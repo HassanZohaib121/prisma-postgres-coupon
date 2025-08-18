@@ -125,7 +125,6 @@ export function RegisterComponent() {
 export function Logout() {
   async function logoutAction(_formData: FormData) {
     const result = await logout();
-    console.log(result);
     if (result.success) {
       toast.success(result.message);
       redirect("/login");

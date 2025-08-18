@@ -1,3 +1,5 @@
+
+import Uploader from "@/components/UploadForm";
 import Link from "next/link";
 
 
@@ -16,6 +18,7 @@ export default function Home() {
             Register
           </Link>
         </span>
+        <Uploader />
       </div>
     </div>
   );
